@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoteSecure – Online Voting System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F4EF;--surface:#fff;--text:#1C1C1A;--muted:#6B6A65;--accent:#1B3A4B;--accent2:#2D6A4F;--accent-bg:#D8F3DC;--danger:#8B1A1A;--danger-bg:#FAEAEA;--warn-bg:#FFF8E1;--warn:#6D4C00;--border:rgba(0,0,0,.09);--radius:12px;--shadow:0 2px 16px rgba(0,0,0,.07)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:62px;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.nav-logo{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--accent);display:flex;align-items:center;gap:8px}
+.nav-links{display:flex;gap:.4rem;align-items:center}
+.nav-links a{text-decoration:none;color:var(--muted);font-size:14px;font-weight:500;padding:6px 14px;border-radius:8px;cursor:pointer;transition:all .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--accent);background:#EBF0F5}
+.nav-links a.dl{color:var(--danger)}.nav-links a.dl:hover{background:var(--danger-bg)}
+.nav-user{font-size:13px;color:var(--muted);padding:0 8px;border-right:1px solid var(--border);margin-right:4px}
+.screen{display:none}.screen.active{display:block}
+.auth-wrap{min-height:calc(100vh - 62px);display:flex;align-items:center;justify-content:center;padding:2rem}
+.auth-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:2.5rem;width:100%;max-width:460px;box-shadow:var(--shadow)}
+.auth-card h2{font-family:'DM Serif Display',serif;font-size:1.8rem;margin-bottom:.3rem;color:var(--accent)}
+.sub{color:var(--muted);font-size:13px;margin-bottom:1.8rem}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg{margin-bottom:1rem}
+.fg label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;background:var(--bg);color:var(--text);transition:border-color .2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--accent);background:#fff}
+.fg textarea{resize:vertical;min-height:80px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:8px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all .18s;border:none}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.bp{background:var(--accent);color:#fff}.bp:hover:not(:disabled){background:#254a60}
+.bg{background:var(--accent2);color:#fff}.bg:hover:not(:disabled){background:#235a40}
+.bf{width:100%;padding:12px;font-size:15px}
+.bo{background:transparent;border:1px solid var(--border);color:var(--text)}.bo:hover{background:var(--bg)}
+.bd{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(139,26,26,.15)}.bd:hover{background:#f3d0d0}
+.bsm{padding:5px 12px;font-size:12px;border-radius:6px}
+.bxs{padding:3px 8px;font-size:11px;border-radius:5px}
+.at{text-align:center;margin-top:1.2rem;font-size:13px;color:var(--muted)}
+.at a{color:var(--accent);cursor:pointer;font-weight:600}
+.ale{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:1rem;display:none;background:var(--danger-bg);color:var(--danger);border:1px solid rgba(139,26,26,.15)}
+.page{max-width:1140px;margin:0 auto;padding:2rem}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:2rem;gap:1rem;flex-wrap:wrap}
+.ph h1{font-family:'DM Serif Display',serif;font-size:1.9rem;line-height:1.2;color:var(--accent)}
+.ph p{color:var(--muted);font-size:13px;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:2rem}
+.sc{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:1.2rem 1.4rem}
+.sl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.sv{font-size:2rem;font-weight:700;color:var(--accent);line-height:1}
+.ss{font-size:11px;color:var(--muted);margin-top:4px}
+.section{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:1.5rem;margin-bottom:1.5rem}
+.section h3{font-size:1rem;font-weight:700;margin-bottom:1.2rem;padding-bottom:.8rem;border-bottom:1px solid var(--border);color:var(--accent)}
+.egrid{display:grid;gap:1rem}
+.ec{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;box-shadow:var(--shadow);transition:border-color .2s,transform .15s}
+.ec:hover{border-color:rgba(0,0,0,.18);transform:translateY(-1px)}
+.ei{flex:1}
+.ei-t{font-size:1rem;font-weight:700;margin-bottom:4px}
+.ei-d{font-size:13px;color:var(--muted);margin:4px 0;line-height:1.4}
+.emeta{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin-top:8px}
+.ea{display:flex;gap:8px;flex-shrink:0}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.ba{background:var(--accent-bg);color:#1a4731}
+.bc{background:#EEECEA;color:var(--muted)}
+.bu{background:var(--warn-bg);color:var(--warn)}
+.badm{background:#EEF2FF;color:#3730A3}
+.vc{max-width:680px;margin:0 auto;padding:2rem}
+.vh{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:2rem;margin-bottom:1.5rem;text-align:center}
+.vh h2{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--accent);margin-bottom:.5rem}
+.cl{display:grid;gap:.9rem;margin-bottom:1.5rem}
+.cc{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.4rem;display:flex;align-items:center;gap:1rem;cursor:pointer;transition:all .2s}
+.cc:hover{border-color:var(--accent2);background:#F0FAF4}
+.cc.sel{border-color:var(--accent2);background:var(--accent-bg)}
+.cav{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;flex-shrink:0}
+.cin h4{font-size:.95rem;font-weight:700}
+.cin p{font-size:12px;color:var(--muted);margin-top:2px}
+.rc{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);transition:all .2s;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-left:auto}
+.cc.sel .rc{background:var(--accent2);border-color:var(--accent2)}
+.cc.sel .rc::after{content:'✓';color:#fff;font-size:12px;font-weight:700}
+.rb{margin-bottom:1.1rem}
+.rbh{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.rbn{font-size:13px;font-weight:600}
+.rbp{font-size:13px;color:var(--muted);font-weight:600}
+.rbt{height:10px;background:var(--bg);border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.rbf{height:100%;border-radius:10px;transition:width .9s cubic-bezier(.4,0,.2,1)}
+.f1{background:var(--accent)}.f2{background:var(--accent2)}.f3{background:#52796F}.f4{background:#6B4226}
+.wcard{background:linear-gradient(135deg,#D8F3DC,#B7E4C7);border:1px solid rgba(45,106,79,.2);border-radius:var(--radius);padding:1.4rem 1.8rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1.2rem}
+.wt{font-size:2.4rem}
+.wl{font-size:11px;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:.07em}
+.wn{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--accent);margin-top:2px}
+.ws{font-size:12px;color:var(--accent2);margin-top:3px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:8px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAFAF8}
+.tda{display:flex;gap:5px;flex-wrap:wrap}
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;align-items:center;justify-content:center;padding:1rem;overflow-y:auto}
+.mbg.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius);padding:2rem;width:100%;max-width:560px;box-shadow:0 20px 60px rgba(0,0,0,.2);max-height:90vh;overflow-y:auto}
+.modal h3{font-family:'DM Serif Display',serif;font-size:1.4rem;margin-bottom:1.4rem;color:var(--accent)}
+.mf{display:flex;gap:10px;margin-top:1.5rem;justify-content:flex-end}
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--text);color:#fff;padding:12px 20px;border-radius:var(--radius);font-size:14px;font-weight:600;transform:translateY(100px);opacity:0;transition:all .3s;z-index:999;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.tsg{background:var(--accent2)}.ter{background:var(--danger)}
+.empty{text-align:center;padding:3rem 2rem;color:var(--muted)}
+.empty .ei2{font-size:2.5rem;margin-bottom:.8rem}
+.empty h4{font-size:1rem;color:var(--text);margin-bottom:.3rem}
+.vo{text-align:center;padding:3rem 2rem;background:var(--surface);border-radius:var(--radius);border:1px solid var(--border)}
+.vo .bi{font-size:3rem;margin-bottom:1rem}
+.vo h3{font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--accent);margin-bottom:.5rem}
+.vo p{color:var(--muted);font-size:13px}
+.tab-bar{display:flex;gap:3px;margin-bottom:1.5rem;background:rgba(0,0,0,.04);border-radius:10px;padding:4px}
+.tb{flex:1;padding:7px 4px;border-radius:7px;border:none;background:transparent;font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s}
+.tb.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .6s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ib{background:var(--warn-bg);border:1px solid rgba(109,76,0,.12);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--warn)}
+.crow{display:flex;align-items:center;gap:6px;padding:8px;background:var(--bg);border-radius:8px;margin-bottom:6px}
+.crow input{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;background:#fff}
+.crow .rx{background:var(--danger-bg);border:none;color:var(--danger);cursor:pointer;border-radius:5px;padding:5px 8px;font-size:14px;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">🗳️ VoteSecure</div>
+  <div class="nav-links">
+    <span class="nav-user" id="navUser" style="display:none"></span>
+    <a onclick="go('dashboard')" id="nDash">Dashboard</a>
+    <a onclick="go('elections')" id="nElec">Elections</a>
+    <a onclick="go('results')"   id="nRes">Results</a>
+    <a onclick="go('admin')"     id="nAdm" style="display:none">⚙ Admin</a>
+    <a onclick="doLogout()"      id="nOut" class="dl" style="display:none">Logout</a>
+  </div>
+</nav>
+
+<!-- LOGIN -->
+<div class="screen active" id="sLogin">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h2>🗳️ VoteSecure</h2>
+      <p class="sub">Welcome to Nepal Online Voting System</p>
+      <div class="ale" id="lErr"></div>
+      <div class="fg"><label>Email Address</label>
+        <input type="email" id="lE" value="admin@votesecure.np" placeholder="you@example.com"></div>
+      <div class="fg"><label>Password</label>
+        <input type="password" id="lP" value="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn bp bf" id="lBtn" onclick="doLogin()">Sign In</button>
+      <div class="at">No account? <a onclick="go('register')">Create a new account</a></div>
+      <div class="ib" style="margin-top:1rem">
+        <strong>Demo Accounts:</strong><br>
+        admin@votesecure.np / password (Admin)<br>
+        sita@demo.np / password (Voter)
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div class="screen" id="sRegister">
+  <div class="auth-wrap">
+    <div class="auth-card" style="max-width:500px">
+      <h2>Create Account</h2>
+      <p class="sub">Register to participate in elections</p>
+      <div class="ale" id="rErr"></div>
+      <div class="fg"><label>Full Name *</label>
+        <input type="text" id="rN" placeholder="Ram Bahadur Thapa"></div>
+      <div class="fr">
+        <div class="fg"><label>Citizenship Number *</label>
+          <input type="text" id="rC" placeholder="27-01-76-12345"></div>
+        <div class="fg"><label>Ward Number</label>
+          <input type="number" id="rW" value="1" min="1" max="35"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label>District *</label>
+          <select id="rD">
+            <option value="">Select District</option>
+            <optgroup label="Bagmati Province">
+              <option>Kathmandu</option><option>Lalitpur</option><option>Bhaktapur</option>
+              <option>Chitwan</option><option>Makwanpur</option><option>Sindhuli</option>
+            </optgroup>
+            <optgroup label="Gandaki Province">
+              <option>Kaski (Pokhara)</option><option>Gorkha</option><option>Lamjung</option>
+              <option>Tanahun</option><option>Syangja</option><option>Baglung</option>
+            </optgroup>
+            <optgroup label="Lumbini Province">
+              <option>Rupandehi (Butwal)</option><option>Kapilvastu</option>
+              <option>Nawalparasi</option><option>Palpa</option><option>Dang</option>
+            </optgroup>
+            <optgroup label="Koshi Province">
+              <option>Morang (Biratnagar)</option><option>Sunsari (Itahari)</option>
+              <option>Jhapa</option><option>Ilam</option><option>Dhankuta</option>
+            </optgroup>
+            <optgroup label="Madhesh Province">
+              <option>Sarlahi</option><option>Mahottari (Janakpur)</option>
+              <option>Dhanusha</option><option>Siraha</option><option>Bara</option>
+            </optgroup>
+            <optgroup label="Karnali Province">
+              <option>Surkhet (Birendranagar)</option><option>Dailekh</option>
+              <option>Jajarkot</option><option>Salyan</option>
+            </optgroup>
+            <optgroup label="Sudurpashchim Province">
+              <option>Kailali (Dhangadhi)</option><option>Kanchanpur</option>
+              <option>Dadeldhura</option><option>Baitadi</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="fg"><label>Province *</label>
+          <select id="rPr">
+            <option value="">Select Province</option>
+            <option>Koshi Province</option><option>Madhesh Province</option>
+            <option>Bagmati Province</option><option>Gandaki Province</option>
+            <option>Lumbini Province</option><option>Karnali Province</option>
+            <option>Sudurpashchim Province</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg"><label>Email Address *</label>
+        <input type="email" id="rE" placeholder="you@example.com"></div>
+      <div class="fg"><label>Password * (minimum 6 characters)</label>
+        <input type="password" id="rP" placeholder="••••••••"></div>
+      <button class="btn bp bf" id="rBtn" onclick="doRegister()">Create Account</button>
+      <div class="at">Already have an account? <a onclick="go('login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="screen" id="sDashboard">
+  <div class="page">
+    <div class="ph">
+      <div><h1 id="dGreet">Dashboard</h1><p id="dSub"></p></div>
+      <button class="btn bo" onclick="go('elections')">View Elections →</button>
+    </div>
+    <div class="stats">
+      <div class="sc">
+        <div class="sl">Active Elections</div>
+        <div class="sv" id="stA">—</div>
+        <div class="ss">Available to vote</div>
+      </div>
+      <div class="sc">
+        <div class="sl">Your Votes Cast</div>
+        <div class="sv" id="stM">—</div>
+        <div class="ss">Elections participated</div>
+      </div>
+      <div class="sc">
+        <div class="sl">Total Elections</div>
+        <div class="sv" id="stT">—</div>
+        <div class="ss">In the system</div>
+      </div>
+      <div class="sc">
+        <div class="sl">Upcoming</div>
+        <div class="sv" id="stU">—</div>
+        <div class="ss">Coming soon</div>
+      </div>
+    </div>
+    <div class="section"><h3>Active Elections</h3><div id="dElecs"></div></div>
+  </div>
+</div>
+
+<!-- ELECTIONS -->
+<div class="screen" id="sElections">
+  <div class="page">
+    <div class="ph"><div><h1>Elections</h1><p>All available elections</p></div></div>
+    <div class="tab-bar">
+      <button class="tb active" onclick="fElec('all',this)">All</button>
+      <button class="tb" onclick="fElec('active',this)">Active</button>
+      <button class="tb" onclick="fElec('upcoming',this)">Upcoming</button>
+      <button class="tb" onclick="fElec('closed',this)">Closed</button>
+    </div>
+    <div class="egrid" id="eList"></div>
+  </div>
+</div>
+
+<!-- VOTE -->
+<div class="screen" id="sVote">
+  <div class="vc">
+    <div class="vh">
+      <h2 id="vT"></h2>
+      <p id="vD" style="color:var(--muted);font-size:13px;margin-top:6px"></p>
+      <div style="display:flex;justify-content:center;gap:1.5rem;margin-top:10px;font-size:12px;color:var(--muted)">
+        <span>📅 <span id="vDates"></span></span>
+        <span>👥 <span id="vTV"></span> total votes</span>
+      </div>
+    </div>
+    <div id="vCont"></div>
+    <div style="text-align:center;margin-top:1.2rem">
+      <button class="btn bo bsm" onclick="go('elections')">← Go Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="screen" id="sResults">
+  <div class="page">
+    <div class="ph"><div><h1>Election Results</h1><p>Live tallies and final outcomes</p></div></div>
+    <div id="rList"></div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="screen" id="sAdmin">
+  <div class="page">
+    <div class="ph">
+      <div><h1>⚙ Admin Panel</h1><p>Election and user management</p></div>
+      <button class="btn bg" onclick="openEM()">+ New Election</button>
+    </div>
+
+    <div class="section">
+      <h3>Elections Management</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>#</th><th>Title</th><th>Status</th><th>Candidates</th><th>Votes</th><th>Start</th><th>End</th><th>Actions</th></tr></thead>
+          <tbody id="aET"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;padding-bottom:.8rem;border-bottom:1px solid var(--border)">
+        <h3 style="margin:0;border:none;padding:0;color:var(--accent)">Candidates Management</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="cfE" onchange="loadCA()" style="padding:6px 10px;border:1px solid var(--border);border-radius:7px;font-family:inherit;font-size:13px;background:var(--bg)">
+            <option value="">— Select Election —</option>
+          </select>
+          <button class="btn bp bsm" onclick="openCM()">+ Add Candidate</button>
+        </div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Party</th><th>Symbol</th><th>District</th><th>Votes</th><th>Actions</th></tr></thead>
+          <tbody id="aCT"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Registered Voters</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Citizenship No.</th><th>District / Province</th><th>Role</th><th>Votes Cast</th><th>Actions</th></tr></thead>
+          <tbody id="aVT"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ELECTION MODAL -->
+<div class="mbg" id="mElec">
+  <div class="modal">
+    <h3 id="mET">Create New Election</h3>
+    <div class="ale" id="mEErr"></div>
+    <input type="hidden" id="mEId">
+    <div class="fg"><label>Title *</label>
+      <input type="text" id="mETitle" placeholder="House of Representatives Election 2081"></div>
+    <div class="fg"><label>Description</label>
+      <textarea id="mEDesc" placeholder="Brief description..."></textarea></div>
+    <div class="fr">
+      <div class="fg"><label>Start Date *</label><input type="date" id="mEStart"></div>
+      <div class="fg"><label>End Date *</label><input type="date" id="mEEnd"></div>
+    </div>
+    <div style="margin-bottom:1rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <label style="font-size:13px;font-weight:600">Candidates</label>
+        <button class="btn bo bxs" onclick="addCR()">+ Add Row</button>
+      </div>
+      <div id="cRows"></div>
+    </div>
+    <div class="mf">
+      <button class="btn bo" onclick="closeM('mElec')">Cancel</button>
+      <button class="btn bg" id="mESave" onclick="saveElec()">Save Election</button>
+    </div>
+  </div>
+</div>
+
+<!-- CANDIDATE MODAL -->
+<div class="mbg" id="mCand">
+  <div class="modal">
+    <h3 id="mCT">Add Candidate</h3>
+    <div class="ale" id="mCErr"></div>
+    <input type="hidden" id="mCId">
+    <div class="fg"><label>Election *</label><select id="mCElec"></select></div>
+    <div class="fg"><label>Full Name *</label>
+      <input type="text" id="mCName" placeholder="Ram Bahadur Thapa"></div>
+    <div class="fr">
+      <div class="fg"><label>Party *</label>
+        <input type="text" id="mCParty" placeholder="Nepali Congress"></div>
+      <div class="fg"><label>Election Symbol</label>
+        <select id="mCSym">
+          <option>Sun</option><option>Tree</option><option>Hammer and Sickle</option>
+          <option>Sword</option><option>Grain</option><option>Lamp</option>
+          <option>Pen</option><option>Hand</option><option>Flower</option><option>Plough</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label>District</label>
+      <input type="text" id="mCDist" placeholder="Kathmandu"></div>
+    <div class="fg"><label>Bio</label>
+      <textarea id="mCBio" placeholder="Short biography..."></textarea></div>
+    <div class="mf">
+      <button class="btn bo" onclick="closeM('mCand')">Cancel</button>
+      <button class="btn bg" onclick="saveCand()">Save Candidate</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BASE = './api';
+let CU=null, AE=[], EF='all', CVE=null;
+
+// ── API helper ──
+async function api(path, method='GET', body=null) {
+  try {
+    const o = { method, headers: {'Content-Type':'application/json'}, credentials:'include' };
+    if (body) o.body = JSON.stringify(body);
+    const r = await fetch(BASE + path, o);
+    const text = await r.text();
+    try { return JSON.parse(text); }
+    catch(e) { return { success:false, message:'Server error: ' + text.substring(0,100) }; }
+  } catch(e) {
+    return { success:false, message:'Network error: ' + e.message };
+  }
+}
+
+// ── Toast ──
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (type==='success' ? 'tsg' : 'ter');
+  setTimeout(() => { t.className = 'toast'; }, 3200);
+}
+
+// ── Alert ──
+function showErr(id, msg) {
+  const e = document.getElementById(id);
+  e.textContent = msg;
+  e.style.display = 'block';
+  setTimeout(() => { e.style.display = 'none'; }, 6000);
+}
+
+// ── Button loading ──
+function setBtn(id, loading) {
+  const b = document.getElementById(id);
+  if (!b) return;
+  if (loading) { b.dataset.o = b.innerHTML; b.innerHTML = '<span class="spin"></span>'; b.disabled = true; }
+  else { b.innerHTML = b.dataset.o; b.disabled = false; }
+}
+
+// ── Screen navigation ──
+function go(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const map = { login:'sLogin', register:'sRegister', dashboard:'sDashboard',
+                elections:'sElections', vote:'sVote', results:'sResults', admin:'sAdmin' };
+  const el = document.getElementById(map[name]);
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.nav-links a[id^=n]').forEach(a => a.classList.remove('active'));
+  const nm = { dashboard:'nDash', elections:'nElec', results:'nRes', admin:'nAdm' };
+  if (nm[name]) document.getElementById(nm[name])?.classList.add('active');
+  if (name==='dashboard') renderDash();
+  if (name==='elections') renderElecs();
+  if (name==='results')   renderRes();
+  if (name==='admin')     renderAdmin();
+}
+
+function closeM(id) { document.getElementById(id).classList.remove('open'); }
+
+// ══════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════
+async function checkSession() {
+  const r = await api('/auth.php?action=me');
+  if (r.success) loginOK(r.data, false);
+}
+
+function loginOK(u, sh=true) {
+  CU = u;
+  document.getElementById('navUser').textContent = u.full_name.split(' ')[0];
+  document.getElementById('navUser').style.display = 'inline';
+  document.getElementById('nOut').style.display = 'inline';
+  document.getElementById('nAdm').style.display = u.role==='admin' ? 'inline' : 'none';
+  if (sh) toast('Welcome, ' + u.full_name.split(' ')[0] + '!');
+  go('dashboard');
+}
+
+async function doLogin() {
+  const e = document.getElementById('lE').value.trim();
+  const p = document.getElementById('lP').value;
+  if (!e || !p) { showErr('lErr','Please enter your email and password.'); return; }
+  setBtn('lBtn', true);
+  const r = await api('/auth.php?action=login', 'POST', { email:e, password:p });
+  setBtn('lBtn', false);
+  if (r.success) loginOK(r.data);
+  else showErr('lErr', r.message);
+}
+
+async function doRegister() {
+  const pl = {
+    full_name:      document.getElementById('rN').value.trim(),
+    citizenship_no: document.getElementById('rC').value.trim(),
+    email:          document.getElementById('rE').value.trim(),
+    password:       document.getElementById('rP').value,
+    district:       document.getElementById('rD').value,
+    province:       document.getElementById('rPr').value,
+    ward_no:        parseInt(document.getElementById('rW').value) || 1
+  };
+  if (!pl.full_name||!pl.email||!pl.password||!pl.citizenship_no||!pl.district||!pl.province) {
+    showErr('rErr','Please fill in all required fields.'); return;
+  }
+  setBtn('rBtn', true);
+  const r = await api('/auth.php?action=register', 'POST', pl);
+  setBtn('rBtn', false);
+  if (r.success) loginOK(r.data);
+  else showErr('rErr', r.message);
+}
+
+async function doLogout() {
+  await api('/auth.php?action=logout', 'POST');
+  CU=null; AE=[];
+  ['navUser','nOut','nAdm'].forEach(id => { document.getElementById(id).style.display='none'; });
+  go('login');
+}
+
+// ══════════════════════════════════════════
+// ELECTIONS loader
+// ══════════════════════════════════════════
+async function loadElecs() {
+  const r = await api('/elections.php');
+  if (r.success) AE = r.data;
+  return AE;
+}
+
+// ══════════════════════════════════════════
+// DASHBOARD  ← FIXED vote count here
+// ══════════════════════════════════════════
+async function renderDash() {
+  const h = new Date().getHours();
+  const g = h<12 ? 'Good morning' : h<17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('dGreet').textContent = g + ', ' + CU.full_name.split(' ')[0] + '!';
+  document.getElementById('dSub').textContent   = 'District: ' + CU.district + ' | ' + CU.province;
+
+  await loadElecs();
+
+  const active   = AE.filter(e => e.status === 'active');
+  const upcoming = AE.filter(e => e.status === 'upcoming');
+
+  document.getElementById('stA').textContent = active.length;
+  document.getElementById('stT').textContent = AE.length;
+  document.getElementById('stU').textContent = upcoming.length;
+
+  // ── FIX: count how many elections this user has voted in ──
+  // We call elections.php for each active+closed election and check my_vote
+  let myVoteCount = 0;
+  const nonUpcoming = AE.filter(e => e.status !== 'upcoming');
+  const checks = await Promise.all(nonUpcoming.map(e => api('/elections.php?id=' + e.id)));
+  checks.forEach(r => { if (r.success && r.data.my_vote) myVoteCount++; });
+  document.getElementById('stM').textContent = myVoteCount;
+
+  // ── Active elections list ──
+  const el = document.getElementById('dElecs');
+  if (!active.length) {
+    el.innerHTML = '<div class="empty"><div class="ei2">🗳️</div><h4>No active elections at the moment.</h4></div>';
+    return;
+  }
+
+  // Check which ones the current user already voted in
+  const activeChecks = await Promise.all(active.map(e => api('/elections.php?id=' + e.id)));
+
+  el.innerHTML = active.map((e, i) => {
+    const detail   = activeChecks[i];
+    const voted    = detail.success && detail.data.my_vote;
+    const tv       = parseInt(e.total_votes) || 0;
+    return `<div class="ec" style="margin-bottom:8px">
+      <div class="ei">
+        <div class="ei-t">${e.title}</div>
+        <div class="emeta">
+          <span class="badge ba">● Active</span>
+          <span style="font-size:12px;color:var(--muted)">${e.candidate_count} candidates · ${tv} votes</span>
+          ${voted ? '<span class="badge bc">✓ You voted</span>' : ''}
+        </div>
+      </div>
+      <div class="ea">
+        ${voted
+          ? '<span class="badge ba" style="padding:6px 14px">✓ Voted</span>'
+          : `<button class="btn bg bsm" onclick="openVote(${e.id})">Vote Now</button>`
+        }
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// ELECTIONS LIST
+// ══════════════════════════════════════════
+async function renderElecs() { await loadElecs(); buildEList(); }
+
+function fElec(f, btn) {
+  EF = f;
+  document.querySelectorAll('.tb').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildEList();
+}
+
+function buildEList() {
+  const list = EF==='all' ? AE : AE.filter(e => e.status===EF);
+  const el   = document.getElementById('eList');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty"><div class="ei2">📋</div><h4>No elections found.</h4></div>';
+    return;
+  }
+  const bm = { active:'ba', closed:'bc', upcoming:'bu' };
+  const lm = { active:'● Active', closed:'✓ Closed', upcoming:'◷ Upcoming' };
+  el.innerHTML = list.map(e => `<div class="ec">
+    <div class="ei">
+      <div class="ei-t">${e.title}</div>
+      <div class="ei-d">${e.description || ''}</div>
+      <div class="emeta">
+        <span class="badge ${bm[e.status]}">${lm[e.status]}</span>
+        <span style="font-size:12px;color:var(--muted)">📅 ${e.start_date} → ${e.end_date}</span>
+        <span style="font-size:12px;color:var(--muted)">👥 ${e.total_votes||0} votes</span>
+        <span style="font-size:12px;color:var(--muted)">🏁 ${e.candidate_count} candidates</span>
+      </div>
+    </div>
+    <div class="ea">
+      <button class="btn bo bsm" onclick="openVote(${e.id})">${e.status==='active' ? 'Vote Now' : 'View'}</button>
+      ${e.status!=='upcoming' ? `<button class="btn bo bsm" onclick="go('results')">Results</button>` : ''}
+    </div>
+  </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+// VOTE
+// ══════════════════════════════════════════
+async function openVote(id) {
+  go('vote');
+  document.getElementById('vCont').innerHTML =
+    '<div class="empty"><div class="ei2">⏳</div><h4>Loading...</h4></div>';
+  const r = await api('/elections.php?id=' + id);
+  if (!r.success) { toast(r.message, 'error'); return; }
+
+  const e = r.data; CVE = e;
+  document.getElementById('vT').textContent     = e.title;
+  document.getElementById('vD').textContent     = e.description || '';
+  document.getElementById('vDates').textContent = e.start_date + ' — ' + e.end_date;
+  const tv = e.candidates.reduce((a, c) => a + parseInt(c.votes), 0);
+  document.getElementById('vTV').textContent = tv;
+
+  const cont = document.getElementById('vCont');
+
+  if (e.my_vote) {
+    const c = e.candidates.find(c => c.id == e.my_vote);
+    cont.innerHTML = `<div class="vo">
+      <div class="bi">✅</div>
+      <h3>You have already voted!</h3>
+      <p>You voted for <strong>${c ? c.full_name : ''}</strong> (${c ? c.party : ''}).</p>
+      <p style="margin-top:.5rem">Your vote has been securely recorded.</p>
+      <div style="margin-top:1.5rem">
+        <button class="btn bg bsm" onclick="go('results')">View Results</button>
+      </div>
+    </div>`;
+    return;
+  }
+
+  if (e.status !== 'active') {
+    cont.innerHTML = `<div class="vo">
+      <div class="bi">${e.status==='upcoming' ? '🕐' : '🔒'}</div>
+      <h3>${e.status==='upcoming' ? 'Election has not started yet' : 'Election is closed'}</h3>
+      <p>${e.status==='upcoming' ? 'Starts on: ' + e.start_date : 'Ended on: ' + e.end_date}</p>
+      ${e.status==='closed' ? `<div style="margin-top:1rem">
+        <button class="btn bo bsm" onclick="go('results')">View Results</button>
+      </div>` : ''}
+    </div>`;
+    return;
+  }
+
+  const cols = ['#DDE8DE','#DCE0F5','#F5DCDC','#F5F0DC','#DCF0F5'];
+  cont.innerHTML = `
+    <div class="cl">
+      ${e.candidates.map((c, i) => `
+        <div class="cc" id="cc-${c.id}" onclick="selC(${c.id})">
+          <div class="cav" style="background:${cols[i%5]};color:var(--accent)">
+            ${c.full_name.split(' ').slice(0,2).map(w=>w[0]).join('')}
+          </div>
+          <div class="cin">
+            <h4>${c.full_name}</h4>
+            <p>${c.party}</p>
+            <p style="color:var(--accent2);font-weight:600;font-size:11px">
+              Symbol: ${c.symbol}${c.district ? ' · ' + c.district : ''}
+            </p>
+          </div>
+          <div class="rc" id="rc-${c.id}"></div>
+        </div>`).join('')}
+    </div>
+    <button class="btn bg bf" id="cBtn" onclick="castVote()" disabled style="opacity:.4">
+      🗳️ Cast My Vote
+    </button>
+    <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:10px">
+      🔒 Your vote is private and secure. It cannot be changed after submission.
+    </p>`;
+}
+
+function selC(id) {
+  document.querySelectorAll('.cc').forEach(c => c.classList.remove('sel'));
+  document.getElementById('cc-' + id).classList.add('sel');
+  CVE._sel = id;
+  const b = document.getElementById('cBtn');
+  if (b) { b.disabled = false; b.style.opacity = '1'; }
+}
+
+async function castVote() {
+  if (!CVE?._sel) return;
+  const b = document.getElementById('cBtn');
+  b.disabled = true;
+  b.innerHTML = '<span class="spin"></span> Submitting...';
+  const r = await api('/votes.php', 'POST', { election_id: CVE.id, candidate_id: CVE._sel });
+  if (r.success) {
+    toast('🗳️ Vote cast successfully!');
+    openVote(CVE.id);   // reload the vote page to show "already voted"
+  } else {
+    toast(r.message, 'error');
+    b.disabled = false;
+    b.innerHTML = '🗳️ Cast My Vote';
+  }
+}
+
+// ══════════════════════════════════════════
+// RESULTS
+// ══════════════════════════════════════════
+async function renderRes() {
+  await loadElecs();
+  const el   = document.getElementById('rList');
+  const list = AE.filter(e => e.status !== 'upcoming');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty"><div class="ei2">📊</div><h4>No results available yet.</h4></div>';
+    return;
+  }
+  el.innerHTML = '<div class="empty"><div class="ei2">⏳</div><h4>Loading results...</h4></div>';
+
+  const fills   = ['f1','f2','f3','f4'];
+  const results = await Promise.all(list.map(e => api('/votes.php?election_id=' + e.id)));
+  let html = '';
+
+  list.forEach((e, idx) => {
+    const r      = results[idx];
+    const cands  = r.success ? r.data.candidates : [];
+    const total  = r.success ? r.data.total_votes : 0;
+    const sorted = [...cands].sort((a,b) => b.votes - a.votes);
+    const winner = sorted[0];
+
+    html += `<div class="section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+        <div>
+          <h3 style="margin-bottom:4px;border:none;padding:0">${e.title}</h3>
+          <span class="badge ${e.status==='active'?'ba':'bc'}">${e.status==='active'?'● Live':'✓ Final'}</span>
+        </div>
+        <span style="font-size:13px;color:var(--muted)">Total: ${total} votes</span>
+      </div>
+      ${e.status==='closed' && total>0 && winner ? `
+        <div class="wcard">
+          <div class="wt">🏆</div>
+          <div>
+            <div class="wl">Winner</div>
+            <div class="wn">${winner.full_name}</div>
+            <div class="ws">${winner.votes} votes · ${winner.percentage}%</div>
+          </div>
+        </div>` : ''}
+      ${sorted.map((c,i) => `
+        <div class="rb">
+          <div class="rbh">
+            <span class="rbn">${c.full_name}
+              <span style="font-size:11px;color:var(--muted)">(${c.party})</span>
+            </span>
+            <span class="rbp">${c.votes} votes · ${c.percentage}%</span>
+          </div>
+          <div class="rbt">
+            <div class="rbf ${fills[i%4]}" style="width:${c.percentage}%"></div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+  });
+
+  el.innerHTML = html;
+}
+
+// ══════════════════════════════════════════
+// ADMIN
+// ══════════════════════════════════════════
+async function renderAdmin() {
+  await loadElecs();
+  buildAET(); populateSels(); loadCA(); loadVoters();
+}
+
+function buildAET() {
+  const bm = { active:'ba', closed:'bc', upcoming:'bu' };
+  const lm = { active:'Active', closed:'Closed', upcoming:'Upcoming' };
+  document.getElementById('aET').innerHTML = AE.map((e,i) => `<tr>
+    <td>${i+1}</td>
+    <td><strong>${e.title}</strong></td>
+    <td><span class="badge ${bm[e.status]}">${lm[e.status]}</span></td>
+    <td>${e.candidate_count}</td>
+    <td>${e.total_votes||0}</td>
+    <td>${e.start_date}</td>
+    <td>${e.end_date}</td>
+    <td><div class="tda">
+      <button class="btn bo bxs" onclick="editElec(${e.id})">✏️ Edit</button>
+      <button class="btn bd bxs" onclick="delElec(${e.id})">🗑 Delete</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function populateSels() {
+  const opts = AE.map(e => `<option value="${e.id}">${e.title}</option>`).join('');
+  document.getElementById('mCElec').innerHTML = opts;
+  document.getElementById('cfE').innerHTML    = '<option value="">— Select Election —</option>' + opts;
+}
+
+async function loadCA() {
+  const eid = document.getElementById('cfE')?.value;
+  const tb  = document.getElementById('aCT');
+  if (!eid) {
+    tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:1.5rem">Please select an election above.</td></tr>';
+    return;
+  }
+  const r = await api('/candidates.php?election_id=' + eid);
+  if (!r.success || !r.data.length) {
+    tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:1.5rem">No candidates found.</td></tr>';
+    return;
+  }
+  tb.innerHTML = r.data.map((c,i) => `<tr>
+    <td>${i+1}</td>
+    <td><strong>${c.full_name}</strong></td>
+    <td>${c.party}</td>
+    <td>${c.symbol||'—'}</td>
+    <td>${c.district||'—'}</td>
+    <td>${c.votes}</td>
+    <td><div class="tda">
+      <button class="btn bo bxs" onclick="editCand(${c.id},${eid})">✏️ Edit</button>
+      <button class="btn bd bxs" onclick="delCand(${c.id})">🗑 Delete</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+async function loadVoters() {
+  const r = await api('/users.php');
+  if (!r.success) return;
+  document.getElementById('aVT').innerHTML = r.data.map((u,i) => `<tr>
+    <td>${i+1}</td>
+    <td><strong>${u.full_name}</strong></td>
+    <td style="font-size:12px">${u.email}</td>
+    <td style="font-size:12px">${u.citizenship_no}</td>
+    <td style="font-size:12px">${u.district}<br><span style="color:var(--muted)">${u.province}</span></td>
+    <td><span class="badge ${u.role==='admin'?'badm':'bc'}">${u.role==='admin'?'Admin':'Voter'}</span></td>
+    <td>${u.votes_cast}</td>
+    <td><div class="tda">
+      ${u.role!=='admin'
+        ? `<button class="btn bo bxs" onclick="setRole(${u.id},'admin')">Make Admin</button>`
+        : `<button class="btn bo bxs" onclick="setRole(${u.id},'voter')">Make Voter</button>`}
+      <button class="btn bd bxs" onclick="delUser(${u.id})">🗑</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+// ── Election CRUD ──
+function openEM(e=null) {
+  document.getElementById('mEErr').style.display = 'none';
+  document.getElementById('mET').textContent     = e ? 'Edit Election' : 'Create New Election';
+  document.getElementById('mEId').value          = e?.id || '';
+  document.getElementById('mETitle').value       = e?.title || '';
+  document.getElementById('mEDesc').value        = e?.description || '';
+  document.getElementById('mEStart').value       = e?.start_date || new Date().toISOString().split('T')[0];
+  document.getElementById('mEEnd').value         = e?.end_date || '';
+  const rows = document.getElementById('cRows');
+  rows.innerHTML = '';
+  if (!e) { addCR(); addCR(); addCR(); }
+  document.getElementById('mElec').classList.add('open');
+}
+
+function addCR() {
+  const d = document.createElement('div');
+  d.className = 'crow';
+  d.innerHTML = `<input type="text" placeholder="Full Name *" class="cn">
+    <input type="text" placeholder="Party" class="cp" style="flex:.8">
+    <input type="text" placeholder="Symbol" class="cs" style="flex:.5">
+    <input type="text" placeholder="District" class="cd" style="flex:.6">
+    <button class="rx" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById('cRows').appendChild(d);
+}
+
+async function editElec(id) {
+  const r = await api('/elections.php?id=' + id);
+  if (!r.success) { toast('Could not load election.', 'error'); return; }
+  const e = r.data;
+  openEM(e);
+  const rows = document.getElementById('cRows');
+  rows.innerHTML = '';
+  e.candidates.forEach(c => {
+    addCR();
+    const l = rows.lastElementChild;
+    l.querySelector('.cn').value = c.full_name;
+    l.querySelector('.cp').value = c.party;
+    l.querySelector('.cs').value = c.symbol || '';
+    l.querySelector('.cd').value = c.district || '';
+  });
+}
+
+async function saveElec() {
+  const id    = document.getElementById('mEId').value;
+  const title = document.getElementById('mETitle').value.trim();
+  const desc  = document.getElementById('mEDesc').value.trim();
+  const start = document.getElementById('mEStart').value;
+  const end   = document.getElementById('mEEnd').value;
+  const candidates = [...document.querySelectorAll('#cRows .crow')].map(r => ({
+    full_name: r.querySelector('.cn').value.trim(),
+    party:     r.querySelector('.cp').value.trim(),
+    symbol:    r.querySelector('.cs').value.trim() || 'Sun',
+    district:  r.querySelector('.cd').value.trim()
+  })).filter(c => c.full_name);
+
+  if (!title || !start || !end) {
+    showErr('mEErr', 'Title, start date and end date are required.');
+    return;
+  }
+  setBtn('mESave', true);
+  const r = await api(
+    id ? '/elections.php?id=' + id : '/elections.php',
+    id ? 'PUT' : 'POST',
+    { title, description:desc, start_date:start, end_date:end, candidates }
+  );
+  setBtn('mESave', false);
+  if (r.success) {
+    toast(r.message);
+    closeM('mElec');
+    await loadElecs();
+    buildAET();
+    populateSels();
+  } else {
+    showErr('mEErr', r.message);
+  }
+}
+
+async function delElec(id) {
+  if (!confirm('Delete this election? This cannot be undone.')) return;
+  const r = await api('/elections.php?id=' + id, 'DELETE');
+  if (r.success) { toast(r.message); await loadElecs(); buildAET(); populateSels(); }
+  else toast(r.message, 'error');
+}
+
+// ── Candidate CRUD ──
+function openCM(c=null, eid=null) {
+  document.getElementById('mCErr').style.display = 'none';
+  document.getElementById('mCT').textContent     = c ? 'Edit Candidate' : 'Add Candidate';
+  document.getElementById('mCId').value          = c?.id || '';
+  document.getElementById('mCName').value        = c?.full_name || '';
+  document.getElementById('mCParty').value       = c?.party || '';
+  document.getElementById('mCSym').value         = c?.symbol || 'Sun';
+  document.getElementById('mCDist').value        = c?.district || '';
+  document.getElementById('mCBio').value         = c?.bio || '';
+  if (eid) document.getElementById('mCElec').value = eid;
+  document.getElementById('mCand').classList.add('open');
+}
+
+async function editCand(id, eid) {
+  const r = await api('/candidates.php?election_id=' + eid);
+  if (!r.success) return;
+  const c = r.data.find(c => c.id == id);
+  if (c) openCM(c, eid);
+}
+
+async function saveCand() {
+  const id    = document.getElementById('mCId').value;
+  const eid   = document.getElementById('mCElec').value;
+  const name  = document.getElementById('mCName').value.trim();
+  const party = document.getElementById('mCParty').value.trim();
+  const sym   = document.getElementById('mCSym').value;
+  const dist  = document.getElementById('mCDist').value.trim();
+  const bio   = document.getElementById('mCBio').value.trim();
+  if (!name || !party || (!id && !eid)) {
+    showErr('mCErr', 'Name, party and election are required.'); return;
+  }
+  const r = await api(
+    id ? '/candidates.php?id=' + id : '/candidates.php',
+    id ? 'PUT' : 'POST',
+    { election_id:eid, full_name:name, party, symbol:sym, district:dist, bio }
+  );
+  if (r.success) { toast(r.message); closeM('mCand'); loadCA(); }
+  else showErr('mCErr', r.message);
+}
+
+async function delCand(id) {
+  if (!confirm('Delete this candidate?')) return;
+  const r = await api('/candidates.php?id=' + id, 'DELETE');
+  if (r.success) { toast(r.message); loadCA(); }
+  else toast(r.message, 'error');
+}
+
+// ── User management ──
+async function setRole(id, role) {
+  if (!confirm('Change this user to ' + (role==='admin'?'Admin':'Voter') + '?')) return;
+  const r = await api('/users.php?id=' + id, 'PUT', { role });
+  if (r.success) { toast(r.message); loadVoters(); }
+  else toast(r.message, 'error');
+}
+
+async function delUser(id) {
+  if (!confirm('Delete this user? This cannot be undone.')) return;
+  const r = await api('/users.php?id=' + id, 'DELETE');
+  if (r.success) { toast(r.message); loadVoters(); }
+  else toast(r.message, 'error');
+}
+
+// ── Close modal on backdrop click ──
+document.querySelectorAll('.mbg').forEach(b => {
+  b.addEventListener('click', e => { if (e.target === b) b.classList.remove('open'); });
+});
+
+// ── Init ──
+window.addEventListener('DOMContentLoaded', checkSession);
+</script>
+</body>
+</html>
